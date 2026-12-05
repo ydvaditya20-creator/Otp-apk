@@ -1,10 +1,46 @@
-<?xml version='1.0' encoding='utf-8'?>
-<widget id="com.mera.smsgateway" version="1.0.0" xmlns="http://w3.org">
+
+<?xml version="1.0" encoding="utf-8"?>
+
+<widget
+    id="com.mera.smsgateway"
+    version="1.0.0"
+    xmlns="http://www.w3.org/ns/widgets"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:cdv="http://cordova.apache.org/ns/1.0">
+
     <name>Mera SMS Gateway</name>
+    <description>SMS Gateway App</description>
+
     <content src="index.html" />
+
     <allow-intent href="http://*/*" />
     <allow-intent href="https://*/*" />
+    <access origin="*" />
+
     <platform name="android">
-        <resource-file src="google-services.json" target="app/google-services.json" />
+
+        <!-- Firebase Configuration -->
+        <resource-file
+            src="google-services.json"
+            target="app/google-services.json" />
+
+        <!-- Android SMS and SIM Permissions -->
+        <config-file
+            target="AndroidManifest.xml"
+            parent="/manifest">
+
+            <uses-permission
+                android:name="android.permission.SEND_SMS" />
+
+            <uses-permission
+                android:name="android.permission.READ_PHONE_STATE" />
+
+            <uses-feature
+                android:name="android.hardware.telephony"
+                android:required="false" />
+
+        </config-file>
+
     </platform>
+
 </widget>
