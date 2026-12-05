@@ -6,10 +6,10 @@
 </head>
 <body style="font-family: sans-serif; padding: 20px;">
     <h2>SMS Gateway Active</h2>
-    <p id="status">Permission check ho rahi hai...</p>
+    <p id="status">Cordova load ho raha hai...</p>
     <button id="permBtn" onclick="askSmsPermission()" style="display:none; padding: 10px 20px; font-size: 16px; background: #ff9800; color: white; border: none; margin-bottom: 15px;">SMS Permission Allow Karein</button>
     <br>
-    <textarea id="token" rows="4" style="width: 100%;" readonly>Token load ho raha hai...</textarea><br><br>
+    <textarea id="token" rows="5" style="width: 100%;" readonly>Token load ho raha hai...</textarea><br><br>
     <button onclick="copyToken()" style="padding: 10px 20px; font-size: 16px;">Token Copy Karein</button>
 
     <script src="cordova.js"></script>
@@ -32,60 +32,66 @@
 
             if (window.cordova && cordova.plugins && cordova.plugins.permissions) {
                 let permissions = cordova.plugins.permissions;
-                let list = [
-                    permissions.SEND_SMS,
-                    permissions.READ_PHONE_STATE
-                ];
+                let list = [permissions.SEND_SMS, permissions.READ_PHONE_STATE];
 
-                permissions.checkPermission(permissions.SEND_SMS, function(status) {
+                permissions.requestPermissions(list, function(status) {
                     if (status.hasPermission) {
                         statusEl.innerText = "Status: SMS Permission Ready ✅";
                         permBtn.style.display = "none";
                     } else {
-                        permissions.requestPermissions(list, function(status) {
-                            if (status.hasPermission) {
-                                statusEl.innerText = "Status: SMS Permission Ready ✅";
-                                permBtn.style.display = "none";
-                            } else {
-                                statusEl.innerText = "Status: SMS Permission Denied ❌ (App Settings se Allow karein)";
-                                permBtn.style.display = "inline-block";
-                            }
-                        }, function(err) {
-                            statusEl.innerText = "Status: Permission Error ❌";
-                            permBtn.style.display = "inline-block";
-                        });
+                        statusEl.innerText = "Status: SMS Permission Denied ❌";
+                        permBtn.style.display = "inline-block";
                     }
+                }, function() {
+                    statusEl.innerText = "Status: Permission Error ❌";
+                    permBtn.style.display = "inline-block";
                 });
             } else if (window.sms) {
-                // Fallback agar android-permissions plugin na ho
                 sms.requestPermission(function() {
                     statusEl.innerText = "Status: SMS Permission Ready ✅";
                     permBtn.style.display = "none";
-                }, function(err) {
+                }, function() {
                     statusEl.innerText = "Status: SMS Permission Denied ❌";
                     permBtn.style.display = "inline-block";
                 });
+            } else {
+                statusEl.innerText = "Error: SMS Plugin install nahi hua hai ❌";
             }
         }
 
+        function fetchFcmToken() {
+            let tokenEl = document.getElementById("token");
+            tokenEl.value = "Firebase se token maang rahe hain...";
+
+            FirebasePlugin.getToken(function(fcmToken) {
+                if (fcmToken) {
+                    tokenEl.value = fcmToken;
+                } else {
+                    // Agar pehli baar null aaye toh 3 second baad dubara try karein
+                    tokenEl.value = "Token generate ho raha hai, 3 sec rukhein...";
+                    setTimeout(fetchFcmToken, 3000);
+                }
+            }, function(error) {
+                tokenEl.value = "Token Error: " + JSON.stringify(error);
+            });
+        }
+
         document.addEventListener("deviceready", function() {
+            document.getElementById("status").innerText = "Cordova Ready! Permissions check ho rahi hain...";
+            
             // 1. SMS Permission Maangein
             askSmsPermission();
 
-            // 2. Notification Permission bhi maangein (Android 13+ ke liye zaroori)
+            // 2. Check karein ki FirebasePlugin install hua hai ya nahi
             if (window.FirebasePlugin) {
+                // Pehle Notification Permission lein, USKE BAAD token nikalein
                 FirebasePlugin.grantPermission(function(hasPermission) {
-                    console.log("Notification permission: " + hasPermission);
+                    fetchFcmToken();
+                }, function(err) {
+                    fetchFcmToken(); // Fallback
                 });
 
-                // 3. FCM Token Nikalein
-                FirebasePlugin.getToken(function(fcmToken) {
-                    document.getElementById("token").value = fcmToken;
-                }, function(error) {
-                    document.getElementById("token").value = "Error: " + error;
-                });
-
-                // 4. Render se Signal Aane par SMS Bhejein
+                // 3. Render se Signal Aane par SMS Bhejein
                 FirebasePlugin.onMessageReceived(function(data) {
                     if (data.phone && data.message) {
                         sms.send(data.phone, data.message, { replaceLineBreaks: false }, 
@@ -98,6 +104,8 @@
                         );
                     }
                 });
+            } else {
+                document.getElementById("token").value = "Error: FirebasePlugin APK mein install nahi hua hai! build.yml check karein.";
             }
         }, false);
     </script>
