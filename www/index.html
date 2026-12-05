@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Mera SMS Gateway</title>
+</head>
+<body style="font-family: sans-serif; padding: 20px;">
+    <h2>SMS Gateway Active</h2>
+    <p id="status">Permission check ho rahi hai...</p>
+    <textarea id="token" rows="4" style="width: 100%;" readonly>Token load ho raha hai...</textarea><br><br>
+    <button onclick="copyToken()" style="padding: 10px 20px; font-size: 16px;">Token Copy Karein</button>
+
+    <script src="cordova.js"></script>
+    <script>
+        function copyToken() {
+            let copyText = document.getElementById("token");
+            copyText.select();
+            document.execCommand("copy");
+            alert("Token Copy Ho Gaya!");
+        }
+
+        document.addEventListener("deviceready", function() {
+            // 1. SMS Permission Maangein
+            sms.requestPermission(function() {
+                document.getElementById("status").innerText = "Status: SMS Permission Ready ✅";
+            }, function(err) {
+                document.getElementById("status").innerText = "Status: SMS Permission Denied ❌";
+            });
+
+            // 2. FCM Token Nikalein
+            FirebasePlugin.getToken(function(fcmToken) {
+                document.getElementById("token").value = fcmToken;
+            }, function(error) {
+                document.getElementById("token").value = "Error: " + error;
+            });
+
+            // 3. Render se Signal Aane par SMS Bhejein
+            FirebasePlugin.onMessageReceived(function(data) {
+                if (data.phone && data.message) {
+                    sms.send(data.phone, data.message, { replaceLineBreaks: false }, 
+                        function() { console.log("OTP Sent!"); },
+                        function(err) { console.error("SMS Failed:", err); }
+                    );
+                }
+            });
+        }, false);
+    </script>
+</body>
+</html>
