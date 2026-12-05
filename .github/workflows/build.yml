@@ -22,7 +22,9 @@ jobs:
           cordova platform add android
           cordova plugin add cordova-plugin-firebasex
           cordova plugin add cordova-sms-plugin
+          cordova plugin add cordova-plugin-android-permissions
           cordova build android
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
