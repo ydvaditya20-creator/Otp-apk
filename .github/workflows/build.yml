@@ -26,7 +26,6 @@ jobs:
           cp google-services.json build_app/
           cd build_app
           cordova platform add android@13.0.0
-          cp google-services.json platforms/android/app/
           cordova plugin add cordova-plugin-firebasex@16.5.0 --variable ANDROID_PLAY_SERVICES_TAGMANAGER_VERSION=18.0.4
           cordova plugin add cordova-sms-plugin
           cordova plugin add cordova-plugin-android-permissions
