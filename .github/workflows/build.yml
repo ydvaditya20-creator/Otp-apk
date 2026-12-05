@@ -31,8 +31,12 @@ jobs:
           cordova plugin add cordova-plugin-android-permissions
           cordova build android
 
+
+
+     
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: sms-gateway-apk
-          path: build_app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
+           name: sms-gateway-apk
+           path: '**/*.apk'
