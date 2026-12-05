@@ -18,23 +18,22 @@ jobs:
           packages: 'platform-tools'
       - name: Build APK with Cordova
         run: |
-          npm install -g cordova cordova platform add android
+          npm install -g cordova
           cordova create build_app com.mera.smsgateway "MeraSMSGateway"
           rm -rf build_app/www/*
           cp -r www/* build_app/www/
           cp config.xml build_app/
           cp google-services.json build_app/
           cd build_app
-          cordova plugin add cordova-plugin-firebasex
+          cordova platform add android@13.0.0
+          cp google-services.json platforms/android/app/
+          cordova plugin add cordova-plugin-firebasex@16.5.0 --variable ANDROID_PLAY_SERVICES_TAGMANAGER_VERSION=18.0.4
           cordova plugin add cordova-sms-plugin
           cordova plugin add cordova-plugin-android-permissions
-          cordova platform add android
-          cp google-services.json platforms/android/app/
           cordova build android
-
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: sms-gateway-apk
-          path: platforms/android/app/build/outputs/apk/debug/app-debug.apk
+          path: build_app/platforms/android/app/build/outputs/apk/debug/app-debug.apk
