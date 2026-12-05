@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "774665077696",
+    "project_id": "pushnotification-57c30",
+    "storage_bucket": "pushnotification-57c30.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:774665077696:android:fa0c85dacf2fb18cc6fe25",
+        "android_client_info": {
+          "package_name": "com.mera.smsgateway"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAlQOLCECJgR3938WCFQFT9DNd00Pymk7k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
